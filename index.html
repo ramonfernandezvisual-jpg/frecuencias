@@ -28,6 +28,7 @@ canvas{display:block;width:100%;aspect-ratio:1}
 .tv iframe{width:100%;height:100%;border:0;display:block}
 [hidden]{display:none!important}
 select{font-size:16px;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid #ffffff80;background:var(--bg);cursor:pointer}
+input[type=range]{width:min(220px,50vw);height:44px;accent-color:var(--ink);cursor:pointer}
 .set{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:15px}
 .day{margin:0;font-size:20px;color:var(--sand)}
 h1{margin:4px 0 0;font:400 clamp(76px,12vw,150px)/.95 Marcellus,Georgia,serif;letter-spacing:-.02em;white-space:nowrap}
@@ -66,6 +67,7 @@ h1{font-size:88px}
 <button class="yt" id="yt"><svg viewBox="0 0 24 24"><path id="ico" d="M5 3l16 9-16 9z"/></svg><span id="yl">Escuchar la canción</span></button>
 </div>
 <p class="src" id="src"></p>
+<label class="set" for="vol">Volumen <input id="vol" type="range" min="0" max="100" value="50"><span id="vn"></span></label>
 <label class="set" for="tim">Apagar sola <select id="tim"><option value="60">en 1 hora</option><option value="120">en 2 horas</option><option value="0">nunca</option></select></label>
 </section>
 </main>
@@ -105,7 +107,17 @@ $('week').innerHTML=D.map((x,i)=>`<button id="d${i}" style="background:${x.bg}" 
 let on=false,end=0;
 if(get('tim')!==null)$('tim').value=get('tim');
 const arm=()=>{const m=+$('tim').value;end=m?Date.now()+m*6e4:0};
-const vol=v=>$('tv').firstChild?.contentWindow?.postMessage(JSON.stringify({event:'command',func:'setVolume',args:[v]}),'https://www.youtube.com');
+const YT='https://www.youtube.com';
+const cmd=(func,...args)=>$('tv').firstChild?.contentWindow?.postMessage(JSON.stringify({event:'command',func,args}),YT);
+const vol=v=>cmd('setVolume',v),lvl=()=>+$('vol').value;
+if(get('volumen')!==null)$('vol').value=get('volumen');
+const vn=()=>$('vn').textContent=lvl()+' %';vn();
+$('vol').oninput=()=>{put('volumen',lvl());vn();if(lvl())cmd('unMute');vol(lvl())};
+addEventListener('message',e=>{
+  if(e.origin!==YT||e.source!==$('tv').firstChild?.contentWindow)return;
+  let m;try{m=JSON.parse(e.data)}catch{return}
+  if(m.event==='onReady'||m.event==='initialDelivery')vol(lvl());
+});
 function paint(){
   $('tv').hidden=!on;$('plate').hidden=on;
   $('ico').setAttribute('d',on?'M5 5h14v14H5z':'M5 3l16 9-16 9z');
@@ -117,12 +129,13 @@ function play(){
   f.src=`https://www.youtube.com/embed/${now().v}?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
   f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;
   f.referrerPolicy='strict-origin-when-cross-origin';f.title=now().n+', '+now().h+' Hz';
+  f.onload=()=>{f.contentWindow.postMessage(JSON.stringify({event:'listening',id:1}),YT);for(const t of [300,1500,4000])setTimeout(()=>{if(f.isConnected)vol(lvl())},t)};
   $('tv').replaceChildren(f);on=true;paint();
 }
 function stop(){$('tv').replaceChildren();on=false;end=0;paint()}
 $('yt').onclick=()=>{if(on)stop();else{arm();play()}};
 $('tim').onchange=()=>{put('tim',$('tim').value);if(on){arm();paint()}};
-setInterval(()=>{if(!on)return;if(end){const q=end-Date.now();if(q<=0)return stop();if(q<6e4)vol(Math.round(q/600))}paint()},1000);
+setInterval(()=>{if(!on)return;if(end){const q=end-Date.now();if(q<=0)return stop();if(q<6e4)vol(Math.round(lvl()*q/6e4))}paint()},1000);
 
 /* arena sobre la placa: los granos van a las líneas donde la onda vale cero */
 const cv=$('plate'),g=cv.getContext('2d'),M=7500,P=new Float32Array(M*2),Q=new Float32Array(M*2),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
