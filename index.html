@@ -67,6 +67,13 @@ nav i{font-style:normal}nav i+i{display:none}
 .today::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--c);margin-left:7px;vertical-align:middle}
 nav b{font-weight:300;font-size:22px;line-height:1.3}
 nav small{font-size:13px}
+.c{position:relative}
+.c>button:first-child{width:100%;height:100%}
+nav .pl{display:none;position:absolute;right:12px;top:0;bottom:0;margin:auto;width:48px;height:48px;min-height:0;padding:0;border:0;border-radius:50%;background:var(--c);color:#0c0c0e;place-items:center}
+nav .pl::before{content:none}
+nav .pl:hover{background:var(--ink);color:#0c0c0e}
+nav [aria-current=true]+.pl{display:grid}
+.pl svg{width:22px;height:22px;fill:currentColor}
 .bar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px 40px;align-items:center;padding:16px var(--g);background:#0000004d;border-top:1px solid var(--line)}
 .now{display:flex;align-items:center;gap:18px}
 #yt{flex:none;height:64px;padding:0 32px 0 24px;border-radius:32px;border:0;background:var(--sand);color:#0c0c0e;font-size:20px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:10px;transition:background .3s}
@@ -85,11 +92,12 @@ input::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;backgr
 select{font-size:16px;height:44px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:#151517;color:var(--ink);cursor:pointer}
 footer{padding:12px var(--g) 16px;background:#0000004d;color:var(--dim);font-size:13px}
 footer p{margin:0}
+@media(max-width:1150px){.c>button:first-child{padding-bottom:58px}nav .pl{width:40px;height:40px;top:auto;bottom:8px;left:12px;right:auto}}
 @media(max-width:900px){.bar{grid-template-columns:minmax(0,1fr) auto}.now{grid-column:1/-1}nav i{display:none}nav i+i{display:inline}}
 @media(max-width:640px){
 main{grid-template-columns:minmax(0,1fr);gap:8px;padding-bottom:24px;background:radial-gradient(closest-side at 50% 28%,color-mix(in oklab,var(--bg) 66%,transparent),transparent)}
 .stage{grid-column:1}canvas{width:min(78vw,300px)}
-nav small{display:none}nav b{font-size:17px}nav span{font-size:14px}nav button{padding-left:6px}.today::after{margin-left:4px;width:5px;height:5px}
+nav small{display:none}nav b{font-size:17px}nav span{font-size:14px}nav button{padding-left:6px}nav{align-items:stretch}nav .pl{left:0;right:0}.today::after{margin-left:4px;width:5px;height:5px}
 .bar{grid-template-columns:minmax(0,1fr)}.bar label>:nth-child(1):not(span){flex:1}input[type=range]{flex:1}
 }
 </style>
@@ -118,7 +126,7 @@ const hoy=(new Date().getDay()+6)%7;
 let cur=hoy,j639=get('jueves')==='639';
 const now=()=>cur===3&&j639?{...D[3],...T39}:D[cur];
 
-$('week').innerHTML=D.map((x,i)=>`<button id="d${i}" style="--c:${x.s}" aria-label="${x.d}, ${x.h} hercios${i===hoy?', hoy':''}"><span class="${i===hoy?'today':''}"><i>${i===hoy?'Hoy':x.d}</i><i>${i===hoy?'Hoy':x.d.slice(0,3)}</i></span><b>${x.h}<small> Hz</small></b></button>`).join('');
+$('week').innerHTML=D.map((x,i)=>`<div class="c" style="--c:${x.s}"><button id="d${i}" aria-label="${x.d}, ${x.h} hercios${i===hoy?', hoy':''}"><span class="${i===hoy?'today':''}"><i>${i===hoy?'Hoy':x.d}</i><i>${i===hoy?'Hoy':x.d.slice(0,3)}</i></span><b>${x.h}<small> Hz</small></b></button><button class="pl" id="p${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button></div>`).join('');
 
 /* reproductor de YouTube dentro de la página */
 let on=false,end=0;
@@ -137,6 +145,8 @@ addEventListener('message',e=>{
 });
 function paint(){
   $('tv').hidden=!on;$('plate').hidden=on;
+  const ic=on?'M5 5h14v14H5z':'M6 3l15 9-15 9z';
+  D.forEach((x,i)=>{const p=$('p'+i);p.setAttribute('aria-label',(on?'Parar ':'Escuchar ')+x.d.toLowerCase());p.querySelector('path').setAttribute('d',ic)});
   $('ico').setAttribute('d',on?'M5 5h14v14H5z':'M5 3l16 9-16 9z');
   const m=on&&end?Math.max(1,Math.ceil((end-Date.now())/6e4)):0;
   $('yb').textContent=on?'Parar':'Escuchar';$('src').hidden=on;$('yl').textContent=on?(m?`Sonando, se apaga en ${m} min`:'Sonando'):'';
@@ -150,6 +160,7 @@ function play(){
   $('tv').replaceChildren(f);on=true;paint();
 }
 function stop(){$('tv').replaceChildren();on=false;end=0;paint()}
+D.forEach((_,i)=>$('p'+i).onclick=()=>$('yt').click());
 $('yt').onclick=()=>{if(on)stop();else{arm();play()}};
 $('tim').onchange=()=>{put('tim',$('tim').value);if(on){arm();paint()}};
 setInterval(()=>{if(!on)return;if(end){const q=end-Date.now();if(q<=0)return stop();if(q<6e4)vol(Math.round(lvl()*q/6e4))}paint()},1000);
