@@ -6,97 +6,56 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex">
 <title>Siete noches, siete frecuencias</title>
-<meta name="claude:search" content="App en español para escuchar una frecuencia cada noche, de 396 Hz el lunes a 963 Hz el domingo. Reproduce el vídeo de YouTube de cada día dentro de la página, con volumen y apagado automático. Diseño oscuro con una barra de reproductor.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@200;300;400;500;600&display=swap">
+<meta name="claude:search" content="App en español para escuchar una frecuencia cada noche. Se elige el día arriba, se pulsa un botón grande de play y el vídeo de YouTube suena dentro de la página, con volumen y apagado automático.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&display=swap">
 <style>
-:root{--bg:#6e1423;--sand:#ffc9bd;--ink:#f4f1ec;--dim:#b3aea7;--line:#ffffff1f}
+:root{--bg:#6e1423;--sand:#ffc9bd;--ink:#f6f3ee;--dim:#bdb8b0}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;color-scheme:dark;color:var(--ink);font:400 16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;background:color-mix(in oklab,var(--bg) 20%,#0a0a0c);transition:background-color 1.2s}
+body{margin:0;color-scheme:dark;color:var(--ink);font:400 18px/1.4 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;background:color-mix(in oklab,var(--bg) 30%,#0a0a0c);transition:background-color 1s}
 button,select{font:inherit;color:inherit}
+button{cursor:pointer}
 [hidden]{display:none!important}
-:focus-visible{outline:2px solid var(--sand);outline-offset:4px}
-.app{min-height:100%;display:flex;flex-direction:column;--g:max(4vw,20px)}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.app{min-height:100%;max-width:760px;margin:auto;padding:20px 16px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:16px;text-align:center}
+nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;width:100%}
+nav button{height:52px;padding:0;border:0;border-radius:12px;background:#ffffff14}
+nav button:hover{background:#ffffff2b}
+nav button[aria-current=true]{background:var(--sand);color:#111;font-weight:600}
+h1{margin:0;font-size:clamp(38px,7vh,56px);font-weight:500;line-height:1.1}
+.hz{margin:2px 0 0;font-size:24px;color:var(--sand)}
+.what{margin:2px 0 0;color:var(--dim)}
+.disc{position:relative;width:min(46vh,82vw,420px);min-width:230px}
+canvas{display:block;width:100%;aspect-ratio:1}
+#yt{position:absolute;inset:0;margin:auto;width:128px;height:128px;border:0;border-radius:50%;background:var(--ink);color:#111;font-weight:600;font-size:17px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 10px 40px #0008}
+#yt:hover{background:var(--sand)}
+#yt svg{width:46px;height:46px;fill:currentColor}
+.tv{width:min(100%,82vh);aspect-ratio:16/9;min-height:200px;border-radius:12px;overflow:hidden;background:#000}
+.tv iframe{display:block;width:100%;height:100%;border:0}
+#stop{height:60px;padding:0 44px;border:0;border-radius:30px;background:var(--ink);color:#111;font-weight:600;font-size:20px}
+#stop:hover{background:var(--sand)}
+.vol{display:grid;grid-template-columns:auto minmax(0,1fr) 3.2em;align-items:center;gap:16px;width:min(100%,520px);font-size:20px}
+input{appearance:none;-webkit-appearance:none;width:100%;height:48px;margin:0;background:none;cursor:pointer}
+input::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--sand) var(--v,50%),#ffffff38 var(--v,50%))}
+input::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--sand) var(--v,50%),#ffffff38 var(--v,50%))}
+input::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:var(--ink)}
+input::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:var(--ink)}
+.tim{color:var(--dim)}
+select{font-size:18px;height:44px;margin-left:6px;padding:0 8px;border:0;border-radius:10px;background:#2a2a2d;color:var(--ink);cursor:pointer}
+footer{font-size:13px;color:var(--dim)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div class="app">
-<style>
-header{display:flex;justify-content:space-between;gap:16px;padding:22px var(--g);font-size:15px}
-header b{font-weight:500}
-header span{color:var(--dim)}
-main{flex:1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:4vw;align-items:center;padding:0 var(--g) 20px;background:radial-gradient(closest-side at 70% 50%,color-mix(in oklab,var(--bg) 66%,transparent),transparent)}
-.stage{grid-column:2;grid-row:1;display:grid;place-items:center}
-canvas{display:block;width:min(100%,62vh);aspect-ratio:1}
-.tv{width:100%;max-width:calc(62vh*16/9);aspect-ratio:16/9;min-height:200px;border-radius:6px;overflow:hidden;background:#000;box-shadow:0 0 0 1px var(--line),0 40px 90px #000a}
-.tv iframe{display:block;width:100%;height:100%;border:0}
-.day{margin:0;color:var(--sand);font-size:17px}
-h1{margin:0 0 0 -.04em;font-weight:200;font-size:clamp(92px,13.5vw,190px);line-height:1;letter-spacing:-.055em;white-space:nowrap}
-h1 small{font-size:.2em;font-weight:300;letter-spacing:0;margin-left:.35em;color:var(--dim)}
-h2{margin:14px 0 2px;font-size:24px;font-weight:400;line-height:1.25}
-.what{margin:0;color:var(--dim);max-width:36ch}
-.alt{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:14px;font-size:15px}
-.alt button{min-height:44px;padding:0;border:0;border-bottom:1px solid transparent;background:none;color:var(--dim);cursor:pointer}
-.alt button[aria-pressed=true]{color:var(--ink);border-color:var(--sand)}
-</style>
-<header><b>Siete noches</b><span id="fecha"></span></header>
-<main>
-<div class="stage"><canvas id="plate" aria-hidden="true"></canvas><div class="tv" id="tv" hidden></div></div>
-<section>
-<p class="day" id="day"></p>
-<h1><span id="hz"></span><small>Hz</small></h1>
-<div aria-live="polite"><h2 id="name"></h2><p class="what" id="what"></p></div>
-<div class="alt" id="alt" hidden>
-<button id="a693" data-h="693">693 Hz, la del reel</button>
-<button id="a639" data-h="639">639 Hz, la habitual</button>
-</div>
-</section>
-</main>
-<style>
-nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:0 var(--g)}
-nav button{position:relative;border:0;border-top:1px solid var(--line);background:none;min-height:78px;padding:12px 0;text-align:left;cursor:pointer;color:var(--dim);transition:color .3s}
-nav button::before{content:"";position:absolute;top:-1px;left:0;height:2px;width:0;background:var(--c);transition:width .5s}
-nav button:hover,nav button[aria-current=true]{color:var(--ink)}
-nav button[aria-current=true]::before{width:100%}
-nav span{display:block;font-size:14px}
-nav i{font-style:normal}nav i+i{display:none}
-.today::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--c);margin-left:7px;vertical-align:middle}
-nav b{font-weight:300;font-size:22px;line-height:1.3}
-nav small{font-size:13px}
-.bar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px 40px;align-items:center;padding:16px var(--g);background:#0000004d;border-top:1px solid var(--line)}
-.now{display:flex;align-items:center;gap:18px}
-#yt{flex:none;width:60px;height:60px;border-radius:50%;border:0;background:var(--ink);color:#0c0c0e;cursor:pointer;display:grid;place-items:center;transition:background .3s}
-#yt:hover{background:var(--sand)}
-#yt svg{width:24px;height:24px;fill:currentColor}
-.now p{margin:0;line-height:1.4}
-.now p+p{color:var(--dim);font-size:14px}
-#yl{color:var(--sand)}
-.bar label{display:flex;align-items:center;gap:12px;font-size:15px;color:var(--dim)}
-#vn{min-width:3.1em;color:var(--ink);font-variant-numeric:tabular-nums}
-input[type=range]{appearance:none;-webkit-appearance:none;width:150px;height:44px;margin:0;background:none;cursor:pointer}
-input::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(90deg,var(--sand) var(--v,50%),#ffffff3d var(--v,50%))}
-input::-moz-range-track{height:3px;border-radius:2px;background:linear-gradient(90deg,var(--sand) var(--v,50%),#ffffff3d var(--v,50%))}
-input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6.5px;border-radius:50%;background:var(--ink)}
-input::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:var(--ink)}
-select{font-size:16px;height:44px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:#151517;color:var(--ink);cursor:pointer}
-footer{padding:12px var(--g) 16px;background:#0000004d;color:var(--dim);font-size:13px}
-footer p{margin:0}
-@media(max-width:900px){.bar{grid-template-columns:minmax(0,1fr) auto}.now{grid-column:1/-1}nav i{display:none}nav i+i{display:inline}}
-@media(max-width:640px){
-main{grid-template-columns:minmax(0,1fr);gap:8px;padding-bottom:24px;background:radial-gradient(closest-side at 50% 28%,color-mix(in oklab,var(--bg) 66%,transparent),transparent)}
-.stage{grid-column:1}canvas{width:min(78vw,300px)}
-nav small{display:none}nav b{font-size:18px}.today::after{margin-left:4px;width:5px;height:5px}
-.bar{grid-template-columns:minmax(0,1fr)}.bar label>:nth-child(1):not(span){flex:1}input[type=range]{flex:1}
-}
-</style>
-<nav id="week" aria-label="Días de la semana"></nav>
-<div class="bar">
-<div class="now"><button id="yt" aria-label="Escuchar la canción"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="ico"/></svg></button><div><p><span id="yl"></span> <span id="tt"></span></p><p id="src"></p></div></div>
-<label for="vol">Volumen <input id="vol" type="range" min="0" max="100" value="50"><span id="vn"></span></label>
-<label for="tim">Apagar <select id="tim"><option value="60">en 1 hora</option><option value="120">en 2 horas</option><option value="0">nunca</option></select></label>
-</div>
-<footer><p>Significados según el reel de Jaime Andrés Cáceres Zamorano, sin respaldo científico sólido. Vídeos de YouTube. El dibujo es ilustrativo.</p></footer>
+<nav id="week" aria-label="Elige el día"></nav>
+<div aria-live="polite"><h1 id="day"></h1><p class="hz"><span id="hz"></span> Hz</p><p class="what" id="what"></p></div>
+<div class="disc" id="disc"><canvas id="plate" aria-hidden="true"></canvas><button id="yt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l14 8-14 8z"/></svg>Escuchar</button></div>
+<div class="tv" id="tv" hidden></div>
+<button id="stop" hidden>Parar</button>
+<label class="vol" for="vol">Volumen <input id="vol" type="range" min="0" max="100" value="50"><span id="vn"></span></label>
+<label class="tim" for="tim">Se apaga <select id="tim"><option value="60">en 1 hora</option><option value="120">en 2 horas</option><option value="0">nunca</option></select></label>
+<footer>Significados según el reel, sin base científica.</footer>
 </div>
 <script>
 {
@@ -112,10 +71,10 @@ const D=[
 const T39={h:639,v:'drs06B5pdCw',c:'Musicoterapia',t:'3 h 1 min'};
 const get=k=>{try{return localStorage.getItem(k)}catch{return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 const hoy=(new Date().getDay()+6)%7;
-let cur=hoy,j639=get('jueves')==='639';
+let cur=hoy,j639=false;
 const now=()=>cur===3&&j639?{...D[3],...T39}:D[cur];
 
-$('week').innerHTML=D.map((x,i)=>`<button id="d${i}" style="--c:${x.s}" aria-label="${x.d}, ${x.h} hercios${i===hoy?', hoy':''}"><span class="${i===hoy?'today':''}"><i>${x.d}</i><i>${x.d.slice(0,3)}</i></span><b>${x.h}<small> Hz</small></b></button>`).join('');
+$('week').innerHTML=D.map((x,i)=>`<button id="d${i}" aria-label="${x.d}${i===hoy?', hoy':''}">${i===hoy?'Hoy':x.d.slice(0,3)}</button>`).join('');
 
 /* reproductor de YouTube dentro de la página */
 let on=false,end=0;
@@ -133,10 +92,7 @@ addEventListener('message',e=>{
   if(m.event==='onReady'||m.event==='initialDelivery')vol(lvl());
 });
 function paint(){
-  $('tv').hidden=!on;$('plate').hidden=on;
-  $('ico').setAttribute('d',on?'M5 5h14v14H5z':'M5 3l16 9-16 9z');
-  const m=on&&end?Math.max(1,Math.ceil((end-Date.now())/6e4)):0;
-  $('yt').setAttribute('aria-label',on?'Parar':'Escuchar la canción');$('yl').textContent=on?(m?`Sonando, quedan ${m} min`:'Sonando'):'Escuchar';
+  $('tv').hidden=!on;$('disc').hidden=on;$('stop').hidden=!on;
 }
 function play(){
   const f=document.createElement('iframe');
@@ -147,7 +103,7 @@ function play(){
   $('tv').replaceChildren(f);on=true;paint();
 }
 function stop(){$('tv').replaceChildren();on=false;end=0;paint()}
-$('yt').onclick=()=>{if(on)stop();else{arm();play()}};
+$('yt').onclick=()=>{arm();play();$('stop').focus({preventScroll:true})};$('stop').onclick=()=>{stop();$('yt').focus({preventScroll:true})};
 $('tim').onchange=()=>{put('tim',$('tim').value);if(on){arm();paint()}};
 setInterval(()=>{if(!on)return;if(end){const q=end-Date.now();if(q<=0)return stop();if(q<6e4)vol(Math.round(lvl()*q/6e4))}paint()},1000);
 
@@ -184,22 +140,18 @@ function loop(t){
 function show(){
   const x=now(),r=document.documentElement.style;
   r.setProperty('--bg',x.bg);r.setProperty('--sand',x.s);
-  $('day').textContent=cur===hoy?'Esta noche':'Noche del '+x.d.toLowerCase();
-  $('hz').textContent=x.h;$('tt').textContent=x.h+' Hz, '+x.n.toLowerCase();$('name').textContent=x.n;$('what').textContent=x.w;
-  $('src').textContent=`${x.c}, ${x.t}`;
-  $('alt').hidden=cur!==3;$('a639').setAttribute('aria-pressed',j639);$('a693').setAttribute('aria-pressed',!j639);
-  $('d3').lastChild.firstChild.data=j639?639:693;
-  $('d3').setAttribute('aria-label',`Jueves, ${j639?639:693} hercios${hoy===3?', hoy':''}`);
+  $('day').textContent=x.d;
+  $('hz').textContent=x.h;$('what').textContent=x.w;
+  
+  
   D.forEach((_,i)=>$('d'+i).setAttribute('aria-current',i===cur));
   if(on&&!$('tv').firstChild.src.includes(x.v))play();
   aim(x.N,x.k);
   if(calm){P.set(Q);draw()}else move=150;
 }
 D.forEach((_,i)=>$('d'+i).onclick=()=>{cur=i;show()});
-for(const b of [$('a693'),$('a639')])b.onclick=()=>{j639=b.dataset.h==='639';put('jueves',b.dataset.h);show()};
 addEventListener('keydown',e=>{if(e.target.matches('input,select'))return;const s=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?6:0;if(s){cur=(cur+s)%7;show()}});
 const ro=new ResizeObserver(()=>{if(!cv.clientWidth)return;W=cv.width=cv.height=Math.round(cv.clientWidth*Math.min(2,devicePixelRatio||1));draw()});
-$('fecha').textContent=new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
 show();paint();P.set(Q);move=0;ro.observe(cv);requestAnimationFrame(loop);
 }
 </script>
